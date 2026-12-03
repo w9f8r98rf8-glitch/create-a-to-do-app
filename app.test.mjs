@@ -63,6 +63,16 @@ function createMockDom(htmlText) {
       this.draggable = false;
     }
 
+    get className() {
+      return this.attrs.get('class') || '';
+    }
+
+    set className(val) {
+      const str = String(val ?? '');
+      this.attrs.set('class', str);
+      this.classList._syncFromAttr(str);
+    }
+
     setAttribute(name, value) {
       const str = String(value);
       this.attrs.set(name, str);
@@ -242,11 +252,12 @@ function createMockDom(htmlText) {
   doc.documentElement.appendChild(doc.body);
 
   // Parse all elements with attributes from index.html
+  const cleanHtml = htmlText.replace(/<!--[\s\S]*?-->/g, '');
   const tagRegex = /<\/?([a-zA-Z0-9-]+)([^>]*)>/g;
   const voidTags = new Set(['meta', 'link', 'input', 'br', 'hr', 'img']);
   const stack = [doc.body];
   let match;
-  while ((match = tagRegex.exec(htmlText)) !== null) {
+  while ((match = tagRegex.exec(cleanHtml)) !== null) {
     const full = match[0];
     const tag = match[1].toLowerCase();
     const attrStr = match[2];
