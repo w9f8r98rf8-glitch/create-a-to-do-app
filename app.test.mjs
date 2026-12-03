@@ -377,14 +377,40 @@ test('app.js end-to-end DOM interactions, persistence, modals, lists, search, an
   quickAddForm.dispatchEvent({ type: 'submit' });
   assert.equal(taskList.children.length, 1);
 
-  const deleteFitnessBtn = doc.getElementById('custom-lists').querySelector('.list-delete-btn');
+  const deleteButtons = doc.getElementById('custom-lists').querySelectorAll('.list-delete-btn');
+  const deleteFitnessBtn = deleteButtons[deleteButtons.length - 1];
   deleteFitnessBtn.click();
   assert.equal(viewTitle.textContent, 'Today');
 
-  // 6. Search across All Tasks
+  // 5b. Expand composer options, use Tomorrow chip + High priority + Notes
+  doc.getElementById('toggle-composer-details-btn').click();
+  assert.equal(doc.getElementById('composer-details').hidden, false);
+  const tomorrowChip = doc.getElementById('composer-details').querySelector('[data-quick-due="tomorrow"]');
+  tomorrowChip.click();
+  doc.getElementById('quick-add-priority').value = 'high';
+  doc.getElementById('quick-add-notes').value = 'Remember to check metrics';
+  quickAddInput.value = 'Prepare quarterly review';
+  quickAddForm.dispatchEvent({ type: 'submit' });
+
+  // Verify it shows up in Upcoming and Important
+  doc.getElementById('smart-views-list').querySelector('[data-view="upcoming"]').click();
+  assert.equal(viewTitle.textContent, 'Upcoming');
+  assert.ok(taskList.children.some((li) => li.textContent.includes('Prepare quarterly review')));
+
+  doc.getElementById('smart-views-list').querySelector('[data-view="important"]').click();
+  assert.equal(viewTitle.textContent, 'Important');
+  assert.ok(taskList.children.some((li) => li.textContent.includes('Prepare quarterly review')));
+
+  // 6. Search across All Tasks & Sort by Priority
   doc.getElementById('smart-views-list').querySelector('[data-view="all"]').click();
   assert.equal(viewTitle.textContent, 'All Tasks');
-  assert.equal(taskList.children.length, 6);
+  assert.equal(taskList.children.length, 7);
+
+  const sortSelect = doc.getElementById('sort-select');
+  sortSelect.value = 'priority';
+  sortSelect.dispatchEvent({ type: 'change', target: sortSelect });
+  const firstPriorityBadge = taskList.children[0].querySelector('.badge--priority-high');
+  assert.ok(firstPriorityBadge);
 
   const searchInput = doc.getElementById('search-input');
   searchInput.value = 'morning run';
@@ -392,11 +418,22 @@ test('app.js end-to-end DOM interactions, persistence, modals, lists, search, an
   assert.equal(taskList.children.length, 1);
   assert.equal(taskList.children[0].querySelector('.task-title-btn').textContent, '5km morning run');
 
-  // Escape clears search when focused
+  // Escape clears search when focused, second Escape blurs
   searchInput.focus();
   doc.dispatchEvent({ type: 'keydown', key: 'Escape' });
   assert.equal(searchInput.value, '');
-  assert.equal(taskList.children.length, 6);
+  assert.equal(taskList.children.length, 7);
+  doc.dispatchEvent({ type: 'keydown', key: 'Escape' });
+  assert.equal(doc.activeElement, doc.body);
+
+  // 6b. Complete a task and clear completed
+  taskList.children[0].querySelector('.task-check-btn').click();
+  doc.getElementById('smart-views-list').querySelector('[data-view="completed"]').click();
+  assert.equal(viewTitle.textContent, 'Completed');
+  assert.equal(taskList.children.length, 1);
+  doc.getElementById('clear-completed-btn').click();
+  assert.equal(taskList.children.length, 0);
+  assert.equal(doc.getElementById('empty-state').hidden, false);
 
   // 7. Theme toggle & keyboard shortcuts
   doc.getElementById('theme-toggle-btn').click();
