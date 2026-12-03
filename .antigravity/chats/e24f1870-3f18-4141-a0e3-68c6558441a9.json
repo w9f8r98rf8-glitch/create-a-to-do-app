@@ -76,6 +76,30 @@
       "created_at": "2026-12-03T16:17:19.140Z",
       "sender": "ios",
       "is_cancelled": false
+    },
+    {
+      "id": "c6814ba9-c751-4e5f-84fd-07478fbe6d99",
+      "role": "agent",
+      "content": "I added an end-to-end DOM integration test in [app.test.mjs](https://github.com/w9f8r98rf8-glitch/create-a-to-do-app/blob/main/app.test.mjs) and ran both test suites along with an HTTP static-serving check.\n\n### Test Results\n1. **Store unit tests** ([store.test.mjs](https://github.com/w9f8r98rf8-glitch/create-a-to-do-app/blob/main/store.test.mjs)) — **5/5 passed**:\n   - Local calendar date parsing and relative due-date formatting (`Today`, `Tomorrow`, `Overdue`)\n   - Task lifecycle (`addTask`, `updateTask`, `toggleTaskComplete`, `toggleTaskStar`, `deleteTask`, `clearCompletedTasks`)\n   - Smart views, search (titles, subtasks, list names), sorting, and sidebar badge counts\n   - Manual reordering and custom list creation/deletion (moving orphaned tasks to `Inbox`)\n   - `normalizeState` sanitization for malformed/imported payloads\n\n2. **App DOM integration test** ([app.test.mjs](https://github.com/w9f8r98rf8-glitch/create-a-to-do-app/blob/main/app.test.mjs)) — **1/1 passed** *(executed in Node using a lightweight DOM/`localStorage` mock, since no browser/Playwright runtime is installed in this environment)*:\n   - Initial render of starter tasks in `Today` and `localStorage` persistence\n   - Quick-add task submission, task completion + Undo toast restoration\n   - Task detail modal editing, adding/toggling subtasks, and `Checklist 1/1` badge rendering\n   - Composer expandable options (due-date chip, high priority, notes) routing to `Upcoming` and `Important`\n   - Creating and deleting custom lists, sorting by priority, live search + two-step `Escape` clear/blur\n   - Completing and clearing completed tasks, light/dark theme toggling, and `?` / `Escape` keyboard shortcuts\n\n3. **Static HTTP serving smoke test** (`python3` `http.server`) — **passed**:\n   - `/` (`200`, `text/html`, 22,582 bytes)\n   - `/index.html` (`200`, `text/html`, 22,582 bytes)\n   - `/styles.css` (`200`, `text/css`, 23,043 bytes)\n   - `/app.js` (`200`, `text/javascript`, 35,711 bytes)\n   - `/store.js` (`200`, `text/javascript`, 18,620 bytes)\n\nPreview link: https://antigravity.luch.dev/site/66063be9-7a57-4129-9a5d-a20f1b748006/1a210adf2bfcb157f0d441d5/",
+      "status": "completed",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "eb32dab1-1ba0-4163-92df-35fffac42413",
+      "created_at": "2026-12-03T16:19:41.910Z",
+      "sender": "macOS",
+      "is_cancelled": false
+    },
+    {
+      "id": "58c534ed-cf9d-4fc8-ae55-a25427b231d7",
+      "role": "user",
+      "content": "share the iOS code snippet",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-03T16:19:41.916Z",
+      "sender": "ios",
+      "is_cancelled": false
     }
   ]
 }
